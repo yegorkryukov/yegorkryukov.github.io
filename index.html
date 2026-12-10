@@ -1,531 +1,685 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <!-- Global site tag (gtag.js) - Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-119121313-1"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'UA-119121313-1');
-  </script>
-
-
-
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="description" content="">
-  <meta name="author" content="">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Yegor Kryukov</title>
+  <meta name="description" content="Yegor Kryukov. Find me on LinkedIn.">
+  <meta name="theme-color" content="#1f2bff">
+  <link rel="canonical" href="https://mindthatdata.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Yegor Kryukov">
+  <meta property="og:description" content="Find me on LinkedIn.">
+  <meta property="og:url" content="https://mindthatdata.com/">
+  <meta property="og:image" content="https://mindthatdata.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2bff'/%3E%3Cpath d='M6 7h5.4l4.6 7.6L20.6 7H26l-7.5 11.8V25h-5v-6.2z' fill='%23d4ff3d'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+  <script>document.documentElement.className = 'js';</script>
+  <style>
+    /* Anybody, by Etcetera Type Co. SIL Open Font License, see fonts/OFL.txt */
+    @font-face {
+      font-family: "Anybody";
+      src: url("fonts/anybody.woff2") format("woff2");
+      font-weight: 100 900;
+      font-stretch: 50% 150%;
+      font-style: normal;
+      font-display: swap;
+    }
 
-  <title>Yegor Kryukov | Mind That Data</title>
+    :root {
+      --bg: #1f2bff;
+      --ink: #f4f1e8;
+      --pop: #d4ff3d;
+      --dark: #0a0b12;
+      --pad: clamp(12px, 2.4vmin, 30px);
+      --bar: clamp(58px, 9.5vmin, 88px);
+      --shift: 0.1;
+    }
 
-  <!-- Bootstrap core CSS -->
-  <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    *, *::before, *::after { box-sizing: border-box; }
 
-  <!-- Custom fonts for this template -->
-  <link href="https://fonts.googleapis.com/css?family=Saira+Extra+Condensed:500,700" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css?family=Muli:400,400i,800,800i" rel="stylesheet">
-  <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+    html, body { height: 100%; overflow: hidden; }
 
-  <!-- Custom styles for this template -->
-  <link href="css/resume.min.css" rel="stylesheet">
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Anybody", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
 
+    .stage {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: var(--pad);
+      touch-action: pinch-zoom;
+      padding:
+        max(var(--pad), env(safe-area-inset-top))
+        max(var(--pad), env(safe-area-inset-right))
+        max(var(--pad), env(safe-area-inset-bottom))
+        max(var(--pad), env(safe-area-inset-left));
+    }
+
+    /* The name. These rules are the plain version, used when the script
+       or the font is not available. The script replaces the layout. */
+    .name {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 0;
+      margin: 0;
+      font-size: min(20vw, 26vh);
+      font-weight: 800;
+      font-stretch: 75%;
+      line-height: 0.86;
+      text-transform: uppercase;
+      -webkit-user-select: none;
+      user-select: none;
+      /* The letter boxes are taller than the letters and reach over the
+         button. The name takes no clicks, so the button always gets them. */
+      pointer-events: none;
+    }
+    .board, .word { display: block; }
+
+    .js .name { opacity: 0; }
+    .js .name.live { opacity: 1; transition: opacity 0.6s ease; }
+
+    .live .board {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+    }
+    .live .word {
+      position: absolute;
+      display: flex;
+      align-items: flex-start;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .live .ch {
+      display: block;
+      flex: none;
+      height: 1em;
+      margin-top: calc(var(--shift) * -1em);
+      line-height: 1;
+      text-align: center;
+    }
+
+    .probe {
+      position: absolute;
+      left: 0;
+      top: 0;
+      visibility: hidden;
+      pointer-events: none;
+      font: 200px/1 "Anybody";
+      white-space: nowrap;
+    }
+    .probe span { position: absolute; left: 0; top: 0; }
+
+    /* The button */
+    .cta {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1em;
+      height: var(--bar);
+      padding: 0 clamp(22px, 3.6vmin, 44px);
+      border-radius: 999px;
+      background: var(--pop);
+      color: var(--dark);
+      font-size: clamp(22px, 4vmin, 38px);
+      font-weight: 800;
+      line-height: 1;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
+    }
+    .cta-text {
+      padding-top: 0.1em;
+      font-variation-settings: "wdth" 105, "wght" 800;
+      letter-spacing: 0.01em;
+      transition: font-variation-settings 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
+    }
+    .cta-arrow {
+      flex: none;
+      width: 1.3em;
+      height: 1.3em;
+      transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
+    }
+    @media (hover: hover) {
+      .cta:hover { background: var(--dark); color: var(--pop); }
+      .cta:hover .cta-text { font-variation-settings: "wdth" 150, "wght" 900; }
+      .cta:hover .cta-arrow { transform: translate(0.2em, -0.2em); }
+    }
+    .cta:active { background: var(--dark); color: var(--pop); transform: scale(0.985); }
+    .cta:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .js .name.live, .cta, .cta-text, .cta-arrow { transition: none; }
+    }
+  </style>
 </head>
-
-<body id="page-top">
-
-  <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top" id="sideNav">
-    <a class="navbar-brand js-scroll-trigger" href="#page-top">
-      <span class="d-block d-lg-none">Yegor Kryukov</span>
-      <span class="d-none d-lg-block">
-        <img class="img-fluid img-profile rounded-circle mx-auto mb-2" src="img/profile.jpg" alt="">
-      </span>
+<body>
+  <main class="stage">
+    <h1 class="name" id="name" aria-label="Yegor Kryukov"><span class="board"><span class="word">Yegor</span> <span class="word">Kryukov</span></span></h1>
+    <a class="cta" href="https://www.linkedin.com/in/ykryukov" rel="me">
+      <span class="cta-text">LinkedIn</span>
+      <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
+      </svg>
     </a>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a class="nav-link js-scroll-trigger" href="#about">About</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link js-scroll-trigger" href="#articles">Articles</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link js-scroll-trigger" href="#projects">Projects</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link js-scroll-trigger" href="#skills">Skills</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link js-scroll-trigger" href="#education">Education</a>
-        </li>        
-        <li class="nav-item">
-          <a class="nav-link js-scroll-trigger" href="#interests">Interests</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link js-scroll-trigger" href="#more">More</a>
-        </li>
-      </ul>
-    </div>
-  </nav>
+  </main>
 
-  <div class="container-fluid p-0">
+  <script>
+  /*
+    The name fills the screen. Each letter is set in a font whose width and
+    weight can change. The letters near the pointer get wider and heavier,
+    and the rest get narrower, so each word always keeps the same length.
+    With no pointer, a slow wave moves through the letters instead.
+  */
+  (function () {
+    'use strict';
 
-    <section class="resume-section p-3 p-lg-5 d-flex align-items-center" id="about">
-      <div class="w-100">
-        <h1 class="mb-0">Yegor
-          <span class="text-primary">Kryukov</span>
-        </h1>
-        <div class="subheading mb-5">Washington, DC ·
-          <a href="mailto:y@mindthatdata.com">y@mindthatdata.com</a>
-        </div>
-        <p>
-          I help teams <strong>put data to use to make decisions and reorganize processes</strong>.  I've used my data analytics, machine learning, and technical project management skills in a variety of international tech and e-commerce projects over the past 15 years.  I like building rapport and being empathetic with my colleagues and clients, and understanding their needs.</p>
-        <p>I hold a Data Analytics Certification from George Washington University, an active public trust security clearance, and U.S. Citizenship.</p>
+    var root = document.documentElement;
+    var stage = document.querySelector('.stage');
+    var nameEl = document.getElementById('name');
+    var board = nameEl.firstElementChild;
+    var wordEls = Array.prototype.slice.call(board.children);
 
-        <figure>
-          <figcaption>I know how to optimize & utilize data to:</figcaption>
-          <ul>          
-            <li>Stay focused and align priorities with organizational goals,</li>
-            <li>Decrease costs and increase revenues, and</li>
-            <li>Improve operations through quantification of business processes.</li>
-          </ul>
-        </figure>
-        
-        <p>&nbsp;</p>
-        <div class="social-icons">
-          <a href="https://linkedin.com/in/ykryukov">
-            <i class="fab fa-linkedin-in"></i>
-          </a>
-          <a href="http://github.com/yegorkryukov">
-            <i class="fab fa-github"></i>
-          </a>
-          <a href="https://twitter.com/iopheam">
-            <i class="fab fa-twitter"></i>
-          </a>
-        </div>
-      </div>
-    </section>
+    function plain() { root.className = ''; }
 
-    <hr class="m-0">
+    if (!document.fonts || !window.requestAnimationFrame || !window.ResizeObserver) {
+      plain();
+      return;
+    }
 
-    <section class="p-3 p-lg-5 d-flex justify-content-center" id="articles">
-      <div class="w-100">
-        <h2 class="mb-5">Articles</h2>
-        <!-- div to show rss from medium -->
-        <div id="retainable-rss-embed" 
-          data-rss="https://medium.com/feed/@iopheam"
-          data-maxcols="1" 
-          data-layout="grid" 
-          data-poststyle="external" 
-          data-readmore="Read the rest of the article"></div>
-      </div>
-    </section>
+    var CAP = 0.675;            // height of a capital letter, in em
+    var WD = [50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150];
+    var WG = [100, 200, 300, 400, 500, 600, 700, 800, 900];
+    var WD_MIN = 50, WD_MAX = 150;
+    var REST_WD_LO = 62;        // narrowest and widest letters allowed at rest
+    var REST_WD_HI = 128;
+    var REST_WG = 700;          // weight at rest, near the pointer, far from it
+    var NEAR_WG = 900;
+    var FAR_WG = 440;
+    var GAIN = 1.9;             // how much wider a letter under the pointer gets
+    var WORD_GAP = 0.3;         // space between the words on one line, in em
+    var TURN_PENALTY = 0.85;    // prefer the upright layout when it is close
+    var AUTO_PERIOD = 9;        // seconds for one pass of the idle wave
+    var AUTO_PRESENCE = 0.8;
+    var IDLE_MS = 3500;
 
-    <hr class="m-0">
+    var table = {};             // letter -> advance width in em, by weight and width
+    var bear = null;            // letter -> empty space beside the shape, in em
+    var BWD = [50, 75, 100, 125, 150];
+    var BWG = [100, 500, 900];
+    var blocks = [];            // one per word
+    var letters = [];
+    var view = { w: 0, h: 0, x: 0, y: 0, lu: 0, lv: 0, turned: false };
+    var ptr = { u: 0, v: 0, placed: false };
+    var real = { x: 0, y: 0, at: -1e9, on: false, seen: false };
+    var presence = 0;
+    var clock = 0;
+    var last = 0;
+    var running = false;
+    var ready = false;
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    <section class="p-3 p-lg-5 d-flex justify-content-center" id="projects">
-      <div class="w-100">
-        <h2 class="mb-5">Projects</h2>
+    // ---------- measuring the font ----------
 
-        <div class="container">
-          <div class="row">
-            <div class="col-lg-6 mb-4">
-              <div class="card h-100">
-                <a href="http://puddlenet.mindthatdata.com" target="_blank"><img class="card-img-top" src="img/project_1.jpg" alt=""></a>
-                <div class="card-body">
-                  <h4 class="card-title">
-                    <a href="http://puddlenet.mindthatdata.com">Natural Language Processing</a>
-                  </h4>
-                  <p class="card-text">Media bias analysis. Building the predictive model of mass media language using NLP (20 million articles).</p>
-                  <strong><p>Tech used: BeautifulSoup, MongoDB, Pymongo, Selenium, Pandas, Pickle, FastAI, Pytorch, Spacy, Scikit-learn.</p></strong>
-                  <div class="dev-icons">
-                    <ul class="list-inline">
-                      <li class="list-inline-item">
-                        <a href="https://github.com/yegorkryukov/ml_nlp_media" target="_blank">
-                          <i class="fab fa-github"></i>
-                        </a>
-                      </li>
-                      <li class="list-inline-item">
-                        <a href="http://puddlenet.mindthatdata.com" target="_blank">
-                          <i class="fas fa-link"></i>
-                        </a>
-                      </li>
-                    </ul>                  
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <div class="col-lg-6 mb-4">
-              <div class="card h-100">
-                <a href="https://github.com/yegorkryukov/dc_public_transport" target="_blank"><img class="card-img-top" src="img/project_3.png" alt="Washington Metro Area Transportation Analysis Project Logo" target="_blank"></a>
-                <div class="card-body">
-                  <h4 class="card-title">
-                    <a href="https://github.com/yegorkryukov/dc_public_transport">Washington Metro Area Transportation Analysis</a>
-                  </h4>
-                  <p class="card-text">The Washington Metropolitan Transit Authority (WMATA) provides bus and rail transit to the Washington region. Transporting over 300,000,000 passengers a year WMATA is facing many challenges concerning safety, ridership, and funding. Why Metro ridership is declining? What factors impact Metro performance and does Metro impact other transportation resources? Various regression models comparison.</p>
-                  <strong><p>Tech used: Pandas, Numpy, Seaborn, Matplotlib, Requests</p></strong>
-                  <div class="dev-icons">
-                    <ul class="list-inline">
-                      <li class="list-inline-item">
-                        <a href="<div class="dev-icons">
-                    <ul class="list-inline">
-                      <li class="list-inline-item">
-                        <a href="https://github.com/yegorkryukov/dc_public_transport" target="_blank">
-                          <i class="fab fa-github"></i>
-                        </a>
-                      </li>
-                      <li class="list-inline-item">
-                        <a href="https://docs.google.com/presentation/d/12jgo35-r23-IMinQ2ElAmb4pS2UhOLmnOdJsKCywfOY/edit?usp=sharing" target="_blank">
-                          <i class="fas fa-file-powerpoint"></i>
-                        </a>
-                      </li>                    
-                    </ul>                  
-                  </div>
-                </div>
-              </div>
-            </div>
+    function buildDom() {
+      wordEls.forEach(function (el) {
+        var text = el.textContent.trim().toUpperCase();
+        var block = { el: el, chars: text.split(''), letters: [] };
+        el.textContent = '';
+        el.setAttribute('aria-hidden', 'true');
+        block.chars.forEach(function (ch) {
+          var span = document.createElement('span');
+          span.className = 'ch';
+          span.textContent = ch;
+          el.appendChild(span);
+          var L = { el: span, ch: ch, block: block, inf: 0, vel: 0, rest: 0, cu: 0, w: -1, wd: -1, wg: -1, ml: -1 };
+          block.letters.push(L);
+          letters.push(L);
+        });
+        blocks.push(block);
+      });
+    }
 
-            <div class="col-lg-6 mb-4">
-              <div class="card h-100">
-                <a href="http://earthquakes.mindthatdata.com/index.html" target="_blank"><img class="card-img-top" src="img/project_2.jpg" alt=""></a>
-                <div class="card-body">
-                  <h4 class="card-title">
-                    <a href="http://earthquakes.mindthatdata.com/index.html">Earthquakes last week</a>
-                  </h4>
-                  <p class="card-text">The project retrieves the data from the United States Geological Survey API and visualizes the earthquakes around the world that happened in last 7 days.</p>
-                  <p><strong>Tech used: D3.js, Leaflet.js, Heroku</strong></p>
-                  <div class="dev-icons">
-                    <ul class="list-inline">
-                      <li class="list-inline-item">
-                        <a href="https://github.com/yegorkryukov/earthquakes" target="_blank">
-                          <i class="fab fa-github"></i>
-                        </a>
-                      </li>
-                      <li class="list-inline-item">
-                        <a href="http://earthquakes.mindthatdata.com/index.html" target="_blank">
-                          <i class="fas fa-link"></i>
-                        </a>
-                      </li>
-                    </ul>                  
-                  </div>
-                </div>
-              </div>
-            </div>
+    function measure() {
+      var probe = document.createElement('div');
+      probe.className = 'probe';
+      var cells = [];
+      var seen = {};
+      letters.forEach(function (L) {
+        if (seen[L.ch]) return;
+        seen[L.ch] = true;
+        WG.forEach(function (wg, j) {
+          WD.forEach(function (wd, i) {
+            var s = document.createElement('span');
+            s.style.fontVariationSettings = '"wdth" ' + wd + ',"wght" ' + wg;
+            s.textContent = L.ch;
+            probe.appendChild(s);
+            cells.push([L.ch, j, i, s]);
+          });
+        });
+      });
+      // Where the baseline sits inside a line box that is one em tall.
+      var line = document.createElement('span');
+      line.style.display = 'inline-block';
+      line.textContent = 'H';
+      var mark = document.createElement('i');
+      mark.style.cssText = 'display:inline-block;width:0;height:0';
+      line.appendChild(mark);
+      probe.appendChild(line);
+      document.body.appendChild(probe);
 
-            <div class="col-lg-6 mb-4">
-              <div class="card h-100">
-                <a href="https://drive.google.com/open?id=1BWapk7obxyjhKVfzZEdO0f91lQRKWt_8SOF3RYSipXc" target="_blank"><img class="card-img-top" src="img/project_4.png" alt=""></a>
-                <div class="card-body">
-                  <h4 class="card-title">
-                    <a href="https://github.com/yegorkryukov/usac_e_rate">Universal Service Administrative Company (USAC) E-rate Program Analysis</a>
-                  </h4>
-                  <p class="card-text">Universal Service Administrative Company (USAC) E-rate Program Analysis.</p>
-                  <p><strong>Tech used: Sodapy, Socrata, Pandas, Numpy, Matplotlib, Seaborn, Plotly Dash.</strong></p>
-                  <div class="dev-icons">
-                    <ul class="list-inline">
-                      <li class="list-inline-item">
-                        <a href="<div class="dev-icons">
-                    <ul class="list-inline">
-                      <li class="list-inline-item">
-                        <a href="https://github.com/yegorkryukov/usac_e_rate" target="_blank">
-                          <i class="fab fa-github"></i>
-                        </a>
-                      </li>
-                      <li class="list-inline-item">
-                        <a href="https://drive.google.com/open?id=1BWapk7obxyjhKVfzZEdO0f91lQRKWt_8SOF3RYSipXc" target="_blank">
-                          <i class="fas fa-file-powerpoint"></i>
-                        </a>
-                      </li>                    
-                    </ul>                  
-                  </div>
-                </div>
-              </div>
-            </div>
+      cells.forEach(function (c) {
+        var t = table[c[0]] || (table[c[0]] = []);
+        (t[c[1]] || (t[c[1]] = []))[c[2]] = c[3].getBoundingClientRect().width / 200;
+      });
+      var baseline = (mark.getBoundingClientRect().top - line.getBoundingClientRect().top) / 200;
+      root.style.setProperty('--shift', (baseline - CAP).toFixed(4));
+      document.body.removeChild(probe);
+    }
 
-          <!-- /.row -->
-        
-          <!-- Pagination
-          <ul class="pagination justify-content-center">
-            <li class="page-item">
-              <a class="page-link" href="#" aria-label="Previous">
-                    <span aria-hidden="true">&laquo;</span>
-                    <span class="sr-only">Previous</span>
-                  </a>
-            </li>
-            <li class="page-item">
-              <a class="page-link" href="#">1</a>
-            </li>
-            <li class="page-item">
-              <a class="page-link" href="#">2</a>
-            </li>
-            <li class="page-item">
-              <a class="page-link" href="#">3</a>
-            </li>
-            <li class="page-item">
-              <a class="page-link" href="#" aria-label="Next">
-                    <span aria-hidden="true">&raquo;</span>
-                    <span class="sr-only">Next</span>
-                  </a>
-            </li>
-          </ul> -->
-        
-        </div>
+    // The font leaves a little empty space on each side of a letter, and the
+    // amount changes with its width. Measuring it lets the first and last
+    // letter of a word sit exactly on the margins. The page cannot read this
+    // from its own text, so a canvas is used. If the canvas does not draw the
+    // same letter shapes as the page, the numbers are dropped.
+    function measureBearings() {
+      var names = ['ultra-condensed', 'condensed', 'normal', 'expanded', 'extra-expanded'];
+      var ctx = document.createElement('canvas').getContext('2d');
+      if (!ctx) return;
+      var t = {}, ok = true;
+      blocks.forEach(function (block) {
+        [block.chars[0], block.chars[block.chars.length - 1]].forEach(function (ch) {
+          if (t[ch]) return;
+          var l = [], r = [];
+          BWG.forEach(function (wg, j) {
+            l[j] = []; r[j] = [];
+            BWD.forEach(function (wd, i) {
+              ctx.font = wg + ' ' + names[i] + ' 200px "Anybody"';
+              ctx.textAlign = 'left';
+              var m = ctx.measureText(ch);
+              if (typeof m.actualBoundingBoxLeft !== 'number' ||
+                  Math.abs(m.width / 200 - adv(ch, wd, wg)) > 0.01) ok = false;
+              l[j][i] = -m.actualBoundingBoxLeft / 200;
+              r[j][i] = (m.width - m.actualBoundingBoxRight) / 200;
+            });
+          });
+          t[ch] = { l: l, r: r };
+        });
+      });
+      if (ok) bear = t;
+    }
 
+    function bearing(ch, side, wd, wg) {
+      if (!bear || !bear[ch]) return 0;
+      var t = bear[ch][side];
+      var x = (wd - 50) / 25, y = (wg - 100) / 400;
+      var i = Math.min(3, Math.max(0, Math.floor(x)));
+      var j = Math.min(1, Math.max(0, Math.floor(y)));
+      var fx = x - i, fy = y - j;
+      var a = t[j][i] + (t[j][i + 1] - t[j][i]) * fx;
+      var b = t[j + 1][i] + (t[j + 1][i + 1] - t[j + 1][i]) * fx;
+      return a + (b - a) * fy;
+    }
 
-      </div>
+    function adv(ch, wd, wg) {
+      var t = table[ch];
+      var x = (wd - 50) / 10, y = (wg - 100) / 100;
+      var i = Math.min(9, Math.max(0, Math.floor(x)));
+      var j = Math.min(7, Math.max(0, Math.floor(y)));
+      var fx = x - i, fy = y - j;
+      var a = t[j][i] + (t[j][i + 1] - t[j][i]) * fx;
+      var b = t[j + 1][i] + (t[j + 1][i + 1] - t[j + 1][i]) * fx;
+      return a + (b - a) * fy;
+    }
 
-    </section>
+    function sumAdv(chars, wd, wg) {
+      var s = 0;
+      for (var i = 0; i < chars.length; i++) s += adv(chars[i], wd, wg);
+      return s;
+    }
 
-    <hr class="m-0">
+    // Length of a word from the left edge of its first shape to the right
+    // edge of its last shape, in em.
+    function inkLen(chars, wd, wg) {
+      return sumAdv(chars, wd, wg)
+        - bearing(chars[0], 'l', wd, wg)
+        - bearing(chars[chars.length - 1], 'r', wd, wg);
+    }
 
-    <section class="p-3 p-lg-5 d-flex align-items-center" id="skills">
-      <div class="w-100">
-        <h2 class="mb-5">Skills</h2>
+    // The width setting at which `fn(width)` reaches `target`.
+    function solve(fn, target) {
+      var lo = WD_MIN, hi = WD_MAX;
+      if (fn(lo) >= target) return lo;
+      if (fn(hi) <= target) return hi;
+      for (var k = 0; k < 20; k++) {
+        var mid = (lo + hi) / 2;
+        if (fn(mid) < target) lo = mid; else hi = mid;
+      }
+      return (lo + hi) / 2;
+    }
 
-        <div class="subheading mb-3">Programming Languages &amp; Tools</div>
-        <ul class="list-inline dev-icons">
-          <li class="list-inline-item">
-            <i class="fab fa-html5"></i>
-          </li>
-          <li class="list-inline-item">
-            <i class="fab fa-css3-alt"></i>
-          </li>
-          <li class="list-inline-item">
-            <i class="fab fa-js-square"></i>
-          </li>
-          <li class="list-inline-item">
-            <i class="fab fa-python"></i>
-          </li>
-          <li class="list-inline-item">
-            <i class="fab fa-wordpress"></i>
-          </li>
-        </ul>
+    // ---------- choosing a layout ----------
 
-        <div class="subheading">Leadership</div>
-          <ul class="list-inline">
-            <li class="list-inline-item">
-              Project Management
-            </li>
-            <li class="list-inline-item">
-              Operations Management
-            </li>
-          </ul>
+    // Fit the words into a box `lu` long and `lv` tall, on two lines or one.
+    function plan(lu, lv, gap) {
+      var A = blocks[0].chars, B = blocks[1].chars;
+      function len(chars) { return function (wd) { return inkLen(chars, wd, REST_WG); }; }
+      function lenBoth(wd) { return inkLen(A, wd, REST_WG) + inkLen(B, wd, REST_WG); }
+      var out = [];
 
-        <div class="subheading">Machine Learning</div>
-          <ul class="list-inline">
-            <li class="list-inline-item">
-              Natural Language Processing
-            </li>
-            <li class="list-inline-item">
-              Scikit-learn
-            </li>
-            <li class="list-inline-item">
-              PyTorch
-            </li>
-            <li class="list-inline-item">
-              Keras
-            </li>
-            <li class="list-inline-item">
-              TensorFlow
-            </li>
-          </ul>
-          
-          <div class="subheading">Big Data Analytics</div>
-          <ul class="list-inline">
-            <li class="list-inline-item">
-              Hadoop
-            </li>
-            <li class="list-inline-item">
-              Spark
-            </li>
-            <li class="list-inline-item">
-              AWS
-            </li>
-            <li class="list-inline-item">
-              Google Cloud
-            </li>
-          </ul>
+      // Two lines. Both get the same height where possible. A line that
+      // would need letters narrower than allowed gets a smaller size, and
+      // the other line takes the height that this frees.
+      var budget = (lv - gap) / CAP;
+      var maxA = lu / len(A)(REST_WD_LO), maxB = lu / len(B)(REST_WD_LO);
+      var fA = budget / 2, fB = budget / 2;
+      if (fA > maxA && fB > maxB) { fA = maxA; fB = maxB; }
+      else if (fB > maxB) { fB = maxB; fA = Math.min(budget - fB, maxA); }
+      else if (fA > maxA) { fA = maxA; fB = Math.min(budget - fA, maxB); }
+      if (fA > 0 && fB > 0) {
+        var wdA = Math.min(REST_WD_HI, solve(len(A), lu / fA));
+        var wdB = Math.min(REST_WD_HI, solve(len(B), lu / fB));
+        var used = CAP * (fA + fB) + gap;
+        var top = (lv - used) / 2;
+        var inkA = Math.min(lu, fA * len(A)(wdA)), inkB = Math.min(lu, fB * len(B)(wdB));
+        out.push({
+          score: CAP * (fA * inkA + fB * inkB) / (lu * lv),
+          parts: [
+            { u: 0, v: top, len: lu, f: fA, wd: wdA },
+            { u: 0, v: top + CAP * fA + gap, len: lu, f: fB, wd: wdB }
+          ]
+        });
+      }
 
-        <div>
-          <div class="subheading">Statistics</div>
-          <ul class="list-inline">
-            <li class="list-inline-item">
-              Modeling
-            </li>
-            <li class="list-inline-item">
-              Forecasting
-            </li>
-          </ul>
+      // One line.
+      var f = Math.min(lv / CAP, lu / (lenBoth(REST_WD_LO) + WORD_GAP));
+      if (f > 0) {
+        var wd = Math.min(REST_WD_HI, solve(lenBoth, lu / f - WORD_GAP));
+        var lA = f * len(A)(wd), lB = f * len(B)(wd);
+        var start = (lu - lA - lB - WORD_GAP * f) / 2;
+        var v = (lv - CAP * f) / 2;
+        out.push({
+          score: CAP * f * (lA + lB) / (lu * lv),
+          parts: [
+            { u: start, v: v, len: lA, f: f, wd: wd },
+            { u: start + lA + WORD_GAP * f, v: v, len: lB, f: f, wd: wd }
+          ]
+        });
+      }
 
-          <div class="subheading">Python Programming</div>
-          <ul class="list-inline">
-            <li class="list-inline-item">
-              Python
-            </li>
-            <li class="list-inline-item">
-              Pandas
-            </li>
-            <li class="list-inline-item">
-              NumPy
-            </li>
-            <li class="list-inline-item">
-              Matplotlib
-            </li>
-            <li class="list-inline-item">
-              Seaborn
-            </li>
-            <li class="list-inline-item">
-              Flask
-            </li>
-            <li class="list-inline-item">
-              API Interactions
-            </li>
-            <li class="list-inline-item">
-              Social Media Mining
-            </li>
-          </ul>
+      out.sort(function (a, b) { return b.score - a.score; });
+      return out[0];
+    }
 
-          <div class="subheading">Databases</div>
-          <ul class="list-inline">
-            <li class="list-inline-item">
-              MySQL
-            </li>
-            <li class="list-inline-item">
-              MongoDB
-            </li>
-            <li class="list-inline-item">
-              ETL
-            </li>
-            <li class="list-inline-item">
-              SQL
-            </li>
-          </ul>
+    function layout() {
+      var r = nameEl.getBoundingClientRect();
+      if (r.width < 40 || r.height < 40) return false;
+      var gap = parseFloat(getComputedStyle(stage).rowGap) || 16;
+      gap = Math.min(gap, 0.06 * Math.min(r.width, r.height));
 
-          <div class="subheading">Front-End Web Visualization</div>
-          <ul class="list-inline">
-            <li class="list-inline-item">
-              HTML
-            </li>
-            <li class="list-inline-item">
-              CSS
-            </li>
-            <li class="list-inline-item">
-              Bootstrap
-            </li>
-            <li class="list-inline-item">
-              Dashboarding
-            </li>
-            <li class="list-inline-item">
-              JavaScript Charting
-            </li>
-            <li class="list-inline-item">
-              D3.js
-            </li>
-            <li class="list-inline-item">
-              Plotly
-            </li>
-            <li class="list-inline-item">
-              Geomapping with Leaflet.js
-            </li>
-          </ul>
+      var upright = plan(r.width, r.height, gap);
+      var turned = plan(r.height, r.width, gap);
+      if (!upright && !turned) return false;
+      var turn = !upright || (turned && turned.score * TURN_PENALTY > upright.score);
+      var chosen = turn ? turned : upright;
 
-          <div class="subheading">Business Intelligence Software</div>
-          <ul class="list-inline">
-            <li class="list-inline-item">
-              Tableau
-            </li>
-            <li class="list-inline-item">
-              Dashboard Creation & Geo Mapping
-            </li>
-          </ul>
-          
-        </div>
-      </div>
-    </section>
+      view.w = r.width; view.h = r.height; view.x = r.left; view.y = r.top;
+      view.turned = turn;
+      view.lu = turn ? r.height : r.width;
+      view.lv = turn ? r.width : r.height;
 
-    <hr class="m-0">
+      board.style.width = view.lu + 'px';
+      board.style.height = view.lv + 'px';
+      board.style.transform = turn ? 'translate(' + r.width + 'px,0) rotate(90deg)' : 'none';
 
-    <section class="p-3 p-lg-5 d-flex align-items-center" id="education">
-      <div class="w-100">
-        <h2 class="mb-5">Education</h2>
+      blocks.forEach(function (block, b) {
+        var p = chosen.parts[b];
+        block.u = p.u; block.v = p.v; block.len = p.len; block.f = p.f; block.wd = p.wd;
+        block.cap = CAP * p.f;
+        block.cv = p.v + block.cap / 2;
+        block.letters.forEach(function (L) {
+          L.rest = adv(L.ch, p.wd, REST_WG);
+        });
+        block.ink = inkLen(block.chars, p.wd, REST_WG);
+        var slack = Math.max(0, p.len - block.ink * p.f) / block.letters.length;
+        var u = p.u - bearing(block.chars[0], 'l', p.wd, REST_WG) * p.f;
+        block.letters.forEach(function (L) {
+          var w = L.rest * p.f + slack;
+          L.cu = u + w / 2;
+          u += w;
+          L.w = L.wd = L.wg = L.ml = -1;
+        });
+        var s = block.el.style;
+        s.left = p.u + 'px';
+        s.top = p.v + 'px';
+        s.width = p.len + 'px';
+        s.height = block.cap + 'px';
+        s.fontSize = p.f + 'px';
+      });
+      return true;
+    }
 
-        <div class="resume-item d-flex flex-column flex-md-row justify-content-between mb-5">
-          <div class="resume-content">
-            <h3 class="mb-0">George Washington University</h3>
-            <div class="subheading mb-3">Data Analytics Certification</div>
-          </div>
-          <div class="resume-date text-md-right">
-            <span class="text-primary">2018</span>
-          </div>
-        </div>
+    // ---------- drawing a frame ----------
 
-        <div class="resume-item d-flex flex-column flex-md-row justify-content-between mb-5">
-          <div class="resume-content">
-            <h3 class="mb-0">University of San Diego</h3>
-            <div class="subheading mb-3">Big Data Analytics Certification</div>
-          </div>
-          <div class="resume-date text-md-right">
-            <span class="text-primary">2015</span>
-          </div>
-        </div>
+    function render() {
+      for (var b = 0; b < blocks.length; b++) {
+        var block = blocks[b], ls = block.letters, n = ls.length;
+        var i, L, pass, sum, scale, e, changed;
+        // Empty space beside the first and last shape, from the last frame.
+        var first = ls[0], end = ls[n - 1];
+        var lb = bearing(first.ch, 'l', first.wd < 0 ? block.wd : first.wd, first.wg < 0 ? REST_WG : first.wg);
+        var rb = bearing(end.ch, 'r', end.wd < 0 ? block.wd : end.wd, end.wg < 0 ? REST_WG : end.wg);
+        var remaining = block.ink + lb + rb;
 
-        <div class="resume-item d-flex flex-column flex-md-row justify-content-between mb-5">
-          <div class="resume-content">
-            <h3 class="mb-0">Tashkent University of Information Technologies</h3>
-            <div class="subheading mb-3">Bachelor of Science</div>
-            <p>Computer Science & Information Technology</p>
-          </div>
-          <div class="resume-date text-md-right">
-            <span class="text-primary">1999-2003</span>
-          </div>
-        </div>
+        for (i = 0; i < n; i++) {
+          L = ls[i];
+          var k = Math.min(1, Math.max(0, L.inf));
+          L.nwg = Math.min(900, Math.max(100, REST_WG + presence * (FAR_WG + (NEAR_WG - FAR_WG) * k - REST_WG)));
+          L.lo = adv(L.ch, WD_MIN, L.nwg);
+          L.hi = adv(L.ch, WD_MAX, L.nwg);
+          L.share = L.rest * (1 + GAIN * presence * Math.max(0, L.inf));
+          L.fixed = false;
+        }
 
-      </div>
-    </section>
+        // Share the length of the word among its letters. A letter that
+        // reaches its narrowest or widest shape stops there, and the
+        // others share what is left.
+        for (pass = 0; pass < 5; pass++) {
+          sum = 0;
+          for (i = 0; i < n; i++) if (!ls[i].fixed) sum += ls[i].share;
+          if (sum <= 0) break;
+          scale = remaining / sum;
+          changed = false;
+          for (i = 0; i < n; i++) {
+            L = ls[i];
+            if (L.fixed) continue;
+            e = L.share * scale;
+            if (e > L.hi) { L.e = L.hi; L.fixed = true; remaining -= L.hi; changed = true; }
+            else if (e < L.lo) { L.e = L.lo; L.fixed = true; remaining -= L.lo; changed = true; }
+            else L.e = e;
+          }
+          if (!changed) break;
+        }
 
-    
+        var total = 0;
+        for (i = 0; i < n; i++) total += ls[i].e;
+        var extra = (block.len - (total - lb - rb) * block.f) / n;
+        var ml = -lb * block.f;
+        if (Math.abs(ml - first.ml) > 0.05) {
+          first.el.style.marginLeft = ml.toFixed(2) + 'px';
+          first.ml = ml;
+        }
 
-    <hr class="m-0">
+        for (i = 0; i < n; i++) {
+          L = ls[i];
+          var wd = L.fixed ? (L.e >= L.hi ? WD_MAX : WD_MIN)
+                           : solve(function (x) { return adv(L.ch, x, L.nwg); }, L.e);
+          var w = L.e * block.f + extra;
+          if (Math.abs(w - L.w) > 0.05) {
+            L.el.style.width = w.toFixed(2) + 'px';
+            L.w = w;
+          }
+          if (Math.abs(wd - L.wd) > 0.05 || Math.abs(L.nwg - L.wg) > 0.5) {
+            L.el.style.fontVariationSettings = '"wdth" ' + wd.toFixed(1) + ',"wght" ' + L.nwg.toFixed(0);
+            L.wd = wd; L.wg = L.nwg;
+          }
+        }
+      }
+    }
 
-    <section class="p-3 p-lg-5 d-flex align-items-center" id="interests">
-      <div class="w-100">
-        <h2 class="mb-5">Interests</h2>
-        <p>Apart from analyzing data I enjoy playing soccer, taking photos and cooking. And skiing, I'm a certified ski instructor</p>
-      </div>
-    </section>
+    function toLocal(x, y) {
+      return view.turned
+        ? { u: y - view.y, v: view.x + view.w - x }
+        : { u: x - view.x, v: y - view.y };
+    }
 
-    <hr class="m-0">
+    function frame(now) {
+      if (!running) return;
+      var dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
 
-    <section class="p-3 p-lg-5 d-flex align-items-center" id="more">
-      <div class="w-100">
-        <h2 class="mb-5">More</h2>
-        <ul class="list-inline mb-0">
-          <li class="list-inline-item">Skyes</li>
-        </ul>
-      </div>
-    </section>
+      var useReal = real.on && now - real.at < IDLE_MS;
+      var target, follow, wantPresence;
+      if (useReal) {
+        target = toLocal(real.x, real.y);
+        follow = 0.06;
+        wantPresence = 1;
+      } else {
+        clock += dt;
+        var phase = (clock / AUTO_PERIOD) * Math.PI * 2;
+        var vA = blocks[0].cv, vB = blocks[1].cv;
+        target = {
+          u: view.lu * (0.04 + 0.92 * (0.5 - 0.5 * Math.cos(phase))),
+          v: (vA + vB) / 2 - (vB - vA) / 2 * Math.sin(phase)
+        };
+        follow = 0.4;
+        wantPresence = AUTO_PRESENCE;
+      }
 
-  </div>
+      if (!ptr.placed) {
+        ptr.u = -0.25 * view.lu;
+        ptr.v = blocks[0].cv;
+        ptr.placed = true;
+      }
+      var a = 1 - Math.exp(-dt / follow);
+      ptr.u += (target.u - ptr.u) * a;
+      ptr.v += (target.v - ptr.v) * a;
+      presence += (wantPresence - presence) * (1 - Math.exp(-dt / 0.45));
 
-  <!-- Bootstrap core JavaScript -->
-  <script src="vendor/jquery/jquery.min.js"></script>
-  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+      for (var i = 0; i < letters.length; i++) {
+        var L = letters[i], block = L.block;
+        var su = block.len / block.letters.length * 1.05;
+        var sv = block.cap * 0.7;
+        var du = (ptr.u - L.cu) / su, dv = (ptr.v - block.cv) / sv;
+        var want = Math.exp(-0.5 * (du * du + dv * dv));
+        // A soft spring, so the letters overshoot a little and settle.
+        L.vel += ((want - L.inf) * 150 - L.vel * 17) * dt;
+        L.inf += L.vel * dt;
+      }
 
-  <!-- Plugin JavaScript -->
-  <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+      render();
+      window.requestAnimationFrame(frame);
+    }
 
-  <!-- Custom scripts for this template -->
-  <script src="js/resume.min.js"></script>
+    function start() {
+      if (running || still.matches || !ready) return;
+      running = true;
+      last = performance.now();
+      window.requestAnimationFrame(frame);
+    }
 
-  <!-- read here on how-to https://www.retainable.io/embed-your-medium-blog -->
-  <script src="https://www.retainable.io/assets/retainable/rss-embed/retainable-rss-embed.js"></script>
+    function stop() {
+      running = false;
+      presence = 0;
+      letters.forEach(function (L) { L.inf = 0; L.vel = 0; });
+      if (ready) render();
+    }
 
+    // ---------- wiring ----------
+
+    // A browser can report the pointer once without it having moved, for
+    // example right after the page loads. Only a press or a real change of
+    // position counts as the person pointing at something.
+    function onPoint(e) {
+      var moved = e.type === 'pointerdown' ||
+        (real.seen && (e.clientX !== real.x || e.clientY !== real.y));
+      real.x = e.clientX;
+      real.y = e.clientY;
+      real.seen = true;
+      if (!moved) return;
+      real.at = performance.now();
+      real.on = true;
+    }
+
+    function init() {
+      buildDom();
+      measure();
+      measureBearings();
+      nameEl.classList.add('live');
+
+      // Runs now and again whenever the space for the name changes size.
+      var fit = function () {
+        if (!layout()) return;
+        ready = true;
+        render();
+        start();
+      };
+      fit();
+      new ResizeObserver(fit).observe(nameEl);
+      window.addEventListener('resize', fit);
+
+      window.addEventListener('pointermove', onPoint, { passive: true });
+      window.addEventListener('pointerdown', onPoint, { passive: true });
+      window.addEventListener('pointerup', function (e) {
+        if (e.pointerType !== 'mouse') real.on = false;
+      }, { passive: true });
+      window.addEventListener('pointercancel', function () { real.on = false; }, { passive: true });
+      root.addEventListener('pointerleave', function () { real.on = false; });
+
+      var onStill = function () { if (still.matches) stop(); else start(); };
+      if (still.addEventListener) still.addEventListener('change', onStill);
+      else if (still.addListener) still.addListener(onStill);
+    }
+
+    var done = false;
+    var guard = window.setTimeout(function () { if (!done) { done = true; plain(); } }, 4000);
+    document.fonts.load('800 1em "Anybody"', 'YEGORKUV').then(function (faces) {
+      if (done) return;
+      done = true;
+      window.clearTimeout(guard);
+      if (!faces || !faces.length) { plain(); return; }
+      try { init(); } catch (err) { plain(); nameEl.classList.remove('live'); throw err; }
+    }, function () {
+      if (done) return;
+      done = true;
+      window.clearTimeout(guard);
+      plain();
+    });
+  })();
+  </script>
 </body>
-
 </html>
