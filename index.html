@@ -37,6 +37,7 @@
       --dark: #0a0b12;
       --pad: clamp(12px, 2.4vmin, 30px);
       --bar: clamp(58px, 9.5vmin, 88px);
+      --logo: clamp(150px, 15vw, 250px);
       --shift: 0.1;
     }
 
@@ -72,38 +73,38 @@
         max(var(--pad), env(safe-area-inset-left));
     }
 
-    /* The name. These rules are the plain version, used when the script
-       or the font is not available. The script replaces the layout. */
+    /* The name, as a logo in the top left corner. These rules are the plain
+       version, used when the script or the font is not available. */
     .name {
       position: relative;
-      display: flex;
-      align-items: center;
-      min-height: 0;
+      justify-self: start;
+      align-self: start;
       margin: 0;
-      font-size: min(20vw, 26vh);
+      font-size: calc(var(--logo) * 0.26);
       font-weight: 800;
       font-stretch: 75%;
-      line-height: 0.86;
+      line-height: 0.88;
       text-transform: uppercase;
       -webkit-user-select: none;
       user-select: none;
-      /* The letter boxes are taller than the letters and reach over the
-         button. The name takes no clicks, so the button always gets them. */
       pointer-events: none;
     }
-    .board, .word { display: block; }
+    .word { display: block; }
+
+    /* On a narrow screen the logo sits in the middle of the top edge. */
+    @media (max-width: 640px) {
+      :root { --logo: clamp(140px, 44vw, 200px); }
+      .name { justify-self: center; margin-top: var(--pad); text-align: center; }
+    }
 
     .js .name { opacity: 0; }
     .js .name.live { opacity: 1; transition: opacity 0.6s ease; }
 
-    .live .board {
-      position: absolute;
-      left: 0;
-      top: 0;
-      transform-origin: 0 0;
-    }
+    /* With the script running, both words are set to the width of the logo. */
+    .name.live { width: var(--logo); }
     .live .word {
       position: absolute;
+      left: 0;
       display: flex;
       align-items: flex-start;
       line-height: 1;
@@ -179,7 +180,7 @@
 </head>
 <body>
   <main class="stage">
-    <h1 class="name" id="name" aria-label="Yegor Kryukov"><span class="board"><span class="word">Yegor</span> <span class="word">Kryukov</span></span></h1>
+    <h1 class="name" id="name" aria-label="Yegor Kryukov"><span class="word">Yegor</span> <span class="word">Kryukov</span></h1>
     <a class="cta" href="https://www.linkedin.com/in/ykryukov" rel="me">
       <span class="cta-text">LinkedIn</span>
       <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -190,19 +191,18 @@
 
   <script>
   /*
-    The name fills the screen. Each letter is set in a font whose width and
-    weight can change. The letters near the pointer get wider and heavier,
-    and the rest get narrower, so each word always keeps the same length.
+    The name is a small logo. Each letter is set in a font whose width and
+    weight can change. The logo follows the pointer: where the pointer is
+    across the window picks a letter, and that letter gets wider and heavier
+    while the rest get narrower, so each word always keeps the same length.
     With no pointer, a slow wave moves through the letters instead.
   */
   (function () {
     'use strict';
 
     var root = document.documentElement;
-    var stage = document.querySelector('.stage');
     var nameEl = document.getElementById('name');
-    var board = nameEl.firstElementChild;
-    var wordEls = Array.prototype.slice.call(board.children);
+    var wordEls = Array.prototype.slice.call(nameEl.querySelectorAll('.word'));
 
     function plain() { root.className = ''; }
 
@@ -215,14 +215,12 @@
     var WD = [50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150];
     var WG = [100, 200, 300, 400, 500, 600, 700, 800, 900];
     var WD_MIN = 50, WD_MAX = 150;
-    var REST_WD_LO = 62;        // narrowest and widest letters allowed at rest
-    var REST_WD_HI = 128;
+    var REST_WD = 68;           // letter width at rest
     var REST_WG = 700;          // weight at rest, near the pointer, far from it
     var NEAR_WG = 900;
     var FAR_WG = 440;
-    var GAIN = 1.9;             // how much wider a letter under the pointer gets
-    var WORD_GAP = 0.3;         // space between the words on one line, in em
-    var TURN_PENALTY = 0.85;    // prefer the upright layout when it is close
+    var GAIN = 1.9;             // how much wider the chosen letter gets
+    var LINE_GAP = 0.05;        // space between the two words, as a share of the logo width
     var AUTO_PERIOD = 9;        // seconds for one pass of the idle wave
     var AUTO_PRESENCE = 0.8;
     var IDLE_MS = 3500;
@@ -233,7 +231,7 @@
     var BWG = [100, 500, 900];
     var blocks = [];            // one per word
     var letters = [];
-    var view = { w: 0, h: 0, x: 0, y: 0, lu: 0, lv: 0, turned: false };
+    var view = { w: 0, h: 0 };  // size of the logo in pixels
     var ptr = { u: 0, v: 0, placed: false };
     var real = { x: 0, y: 0, at: -1e9, on: false, seen: false };
     var presence = 0;
@@ -382,104 +380,40 @@
       return (lo + hi) / 2;
     }
 
-    // ---------- choosing a layout ----------
+    // ---------- laying out the logo ----------
 
-    // Fit the words into a box `lu` long and `lv` tall, on two lines or one.
-    function plan(lu, lv, gap) {
-      var A = blocks[0].chars, B = blocks[1].chars;
-      function len(chars) { return function (wd) { return inkLen(chars, wd, REST_WG); }; }
-      function lenBoth(wd) { return inkLen(A, wd, REST_WG) + inkLen(B, wd, REST_WG); }
-      var out = [];
-
-      // Two lines. Both get the same height where possible. A line that
-      // would need letters narrower than allowed gets a smaller size, and
-      // the other line takes the height that this frees.
-      var budget = (lv - gap) / CAP;
-      var maxA = lu / len(A)(REST_WD_LO), maxB = lu / len(B)(REST_WD_LO);
-      var fA = budget / 2, fB = budget / 2;
-      if (fA > maxA && fB > maxB) { fA = maxA; fB = maxB; }
-      else if (fB > maxB) { fB = maxB; fA = Math.min(budget - fB, maxA); }
-      else if (fA > maxA) { fA = maxA; fB = Math.min(budget - fA, maxB); }
-      if (fA > 0 && fB > 0) {
-        var wdA = Math.min(REST_WD_HI, solve(len(A), lu / fA));
-        var wdB = Math.min(REST_WD_HI, solve(len(B), lu / fB));
-        var used = CAP * (fA + fB) + gap;
-        var top = (lv - used) / 2;
-        var inkA = Math.min(lu, fA * len(A)(wdA)), inkB = Math.min(lu, fB * len(B)(wdB));
-        out.push({
-          score: CAP * (fA * inkA + fB * inkB) / (lu * lv),
-          parts: [
-            { u: 0, v: top, len: lu, f: fA, wd: wdA },
-            { u: 0, v: top + CAP * fA + gap, len: lu, f: fB, wd: wdB }
-          ]
-        });
-      }
-
-      // One line.
-      var f = Math.min(lv / CAP, lu / (lenBoth(REST_WD_LO) + WORD_GAP));
-      if (f > 0) {
-        var wd = Math.min(REST_WD_HI, solve(lenBoth, lu / f - WORD_GAP));
-        var lA = f * len(A)(wd), lB = f * len(B)(wd);
-        var start = (lu - lA - lB - WORD_GAP * f) / 2;
-        var v = (lv - CAP * f) / 2;
-        out.push({
-          score: CAP * f * (lA + lB) / (lu * lv),
-          parts: [
-            { u: start, v: v, len: lA, f: f, wd: wd },
-            { u: start + lA + WORD_GAP * f, v: v, len: lB, f: f, wd: wd }
-          ]
-        });
-      }
-
-      out.sort(function (a, b) { return b.score - a.score; });
-      return out[0];
-    }
-
+    // Each word is sized so that it is exactly as wide as the logo. The
+    // shorter word comes out taller.
     function layout() {
-      var r = nameEl.getBoundingClientRect();
-      if (r.width < 40 || r.height < 40) return false;
-      var gap = parseFloat(getComputedStyle(stage).rowGap) || 16;
-      gap = Math.min(gap, 0.06 * Math.min(r.width, r.height));
-
-      var upright = plan(r.width, r.height, gap);
-      var turned = plan(r.height, r.width, gap);
-      if (!upright && !turned) return false;
-      var turn = !upright || (turned && turned.score * TURN_PENALTY > upright.score);
-      var chosen = turn ? turned : upright;
-
-      view.w = r.width; view.h = r.height; view.x = r.left; view.y = r.top;
-      view.turned = turn;
-      view.lu = turn ? r.height : r.width;
-      view.lv = turn ? r.width : r.height;
-
-      board.style.width = view.lu + 'px';
-      board.style.height = view.lv + 'px';
-      board.style.transform = turn ? 'translate(' + r.width + 'px,0) rotate(90deg)' : 'none';
-
-      blocks.forEach(function (block, b) {
-        var p = chosen.parts[b];
-        block.u = p.u; block.v = p.v; block.len = p.len; block.f = p.f; block.wd = p.wd;
-        block.cap = CAP * p.f;
-        block.cv = p.v + block.cap / 2;
+      var w = nameEl.clientWidth;
+      if (w < 20) return false;
+      var gap = w * LINE_GAP;
+      var top = 0;
+      blocks.forEach(function (block) {
+        var f = w / inkLen(block.chars, REST_WD, REST_WG);
+        block.f = f;
+        block.len = w;
+        block.wd = REST_WD;
+        block.cap = CAP * f;
+        block.cv = top + block.cap / 2;
+        block.ink = inkLen(block.chars, REST_WD, REST_WG);
+        var u = -bearing(block.chars[0], 'l', REST_WD, REST_WG) * f;
         block.letters.forEach(function (L) {
-          L.rest = adv(L.ch, p.wd, REST_WG);
-        });
-        block.ink = inkLen(block.chars, p.wd, REST_WG);
-        var slack = Math.max(0, p.len - block.ink * p.f) / block.letters.length;
-        var u = p.u - bearing(block.chars[0], 'l', p.wd, REST_WG) * p.f;
-        block.letters.forEach(function (L) {
-          var w = L.rest * p.f + slack;
-          L.cu = u + w / 2;
-          u += w;
+          L.rest = adv(L.ch, REST_WD, REST_WG);
+          L.cu = u + L.rest * f / 2;
+          u += L.rest * f;
           L.w = L.wd = L.wg = L.ml = -1;
         });
         var s = block.el.style;
-        s.left = p.u + 'px';
-        s.top = p.v + 'px';
-        s.width = p.len + 'px';
+        s.top = top + 'px';
+        s.width = w + 'px';
         s.height = block.cap + 'px';
-        s.fontSize = p.f + 'px';
+        s.fontSize = f + 'px';
+        top += block.cap + gap;
       });
+      view.w = w;
+      view.h = top - gap;
+      nameEl.style.height = view.h + 'px';
       return true;
     }
 
@@ -551,10 +485,12 @@
       }
     }
 
+    // A point in the window, as the matching point on the logo.
     function toLocal(x, y) {
-      return view.turned
-        ? { u: y - view.y, v: view.x + view.w - x }
-        : { u: x - view.x, v: y - view.y };
+      return {
+        u: x / window.innerWidth * view.w,
+        v: y / window.innerHeight * view.h
+      };
     }
 
     function frame(now) {
@@ -573,7 +509,7 @@
         var phase = (clock / AUTO_PERIOD) * Math.PI * 2;
         var vA = blocks[0].cv, vB = blocks[1].cv;
         target = {
-          u: view.lu * (0.04 + 0.92 * (0.5 - 0.5 * Math.cos(phase))),
+          u: view.w * (0.04 + 0.92 * (0.5 - 0.5 * Math.cos(phase))),
           v: (vA + vB) / 2 - (vB - vA) / 2 * Math.sin(phase)
         };
         follow = 0.4;
@@ -581,7 +517,7 @@
       }
 
       if (!ptr.placed) {
-        ptr.u = -0.25 * view.lu;
+        ptr.u = -0.25 * view.w;
         ptr.v = blocks[0].cv;
         ptr.placed = true;
       }
@@ -641,8 +577,9 @@
       measureBearings();
       nameEl.classList.add('live');
 
-      // Runs now and again whenever the space for the name changes size.
+      // Runs now and again whenever the width of the logo changes.
       var fit = function () {
+        if (ready && Math.abs(nameEl.clientWidth - view.w) < 0.01) return;
         if (!layout()) return;
         ready = true;
         render();
@@ -650,7 +587,6 @@
       };
       fit();
       new ResizeObserver(fit).observe(nameEl);
-      window.addEventListener('resize', fit);
 
       window.addEventListener('pointermove', onPoint, { passive: true });
       window.addEventListener('pointerdown', onPoint, { passive: true });
